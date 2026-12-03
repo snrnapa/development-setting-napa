@@ -1,9 +1,12 @@
 #!/usr/bin/env bash
-# Node.js の導入（nvm 経由。~/.nvm に入れるので sudo 不要）。
+# Node.js と pnpm の導入（nvm 経由。~/.nvm に入れるので sudo 不要）。
 # nvm は公式リポジトリをタグ指定で git clone し（curl | bash のインストーラは使わない）、
 # ~/.bashrc に読み込み用の行を 1 回だけ追記する。Node の配布物の checksum は nvm 自身が検証する。
 #   NVM_VERSION=0.41.0    nvm のバージョン（タグ v<ver>）
 #   NODE_VERSION=26.14.0  Node.js のバージョン（LTS）。default エイリアスにも設定する
+#   PNPM_VERSION=12.25.1  pnpm のバージョン。default の Node に npm install -g で入れる
+#                         （Node 25 以降は corepack が同梱されないため。nvm ではグローバルパッケージが
+#                          Node の版ごとに分かれるので、NODE_VERSION を変えると入れ直しになる）
 #   NVM_DIR=~/.nvm        nvm の置き場所
 # 注意: ~/.bashrc は対話シェルでしか読まれない（Ubuntu の既定の .bashrc は非対話だと途中で return する）。
 #       導入後は新しいターミナルを開くか `source ~/.bashrc` する。
@@ -13,6 +16,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 
 NVM_VERSION="${NVM_VERSION:-0.41.0}"
 NODE_VERSION="${NODE_VERSION:-26.14.0}"
+PNPM_VERSION="${PNPM_VERSION:-12.25.1}"
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 
 have_cmd git  || apt_install git ca-certificates
@@ -64,4 +68,14 @@ nvm alias default "$NODE_VERSION" >/dev/null || die "nvm alias default $NODE_VER
 nvm use --silent default || die "nvm use default failed"
 set -eu
 
-log "installed: node $(node --version) / npm $(npm --version)（新しいターミナルか source ~/.bashrc で有効になる）"
+# --- pnpm ---
+if have_cmd pnpm && [ "$(pnpm --version 2>/dev/null)" = "$PNPM_VERSION" ]; then
+  log "already installed, skip: pnpm $PNPM_VERSION"
+else
+  log "installing pnpm $PNPM_VERSION (npm install -g)"
+  npm install -g --no-fund --no-audit "pnpm@$PNPM_VERSION" >/dev/null
+  hash -r
+  [ "$(pnpm --version 2>/dev/null)" = "$PNPM_VERSION" ] || die "pnpm $PNPM_VERSION not found after install"
+fi
+
+log "installed: node $(node --version) / npm $(npm --version) / pnpm $(pnpm --version)（新しいターミナルか source ~/.bashrc で有効になる）"

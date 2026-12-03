@@ -51,7 +51,7 @@ bash scripts/install-tmux.sh       # 個別（実行権限が無くても bash �
 | `scripts/install-neovim.sh` | Neovim 本体（公式 tarball、v0.12.5 固定・sha256 検証。`/opt/nvim-<ver>` → `/usr/local/bin/nvim`） | 作成済み |
 | `scripts/config-neovim.sh` | `config/nvim/` を `~/.config/nvim` に symlink し、プラグインを `lazy-lock.json` の版で事前取得。最小構成（lazy.nvim + nvim-tree + telescope + gitsigns + diffview + render-markdown + markdown-preview） | 作成済み |
 | `scripts/install-markdown-viewer.sh` | ターミナル用 Markdown ビューア glow の導入（公式 tarball、バージョン固定・sha256 検証。`/usr/local/bin`）。Neovim 内の表示・ブラウザプレビューは config-neovim 側 | 作成済み |
-| `scripts/install-node.sh` | Node.js の導入（nvm 経由。`~/.nvm`、sudo 不要）。nvm は公式リポジトリをタグ指定で git clone（v0.41.0 固定）、Node は v26.14.0（LTS）を入れて default に設定。Node の checksum は nvm が検証。`~/.bashrc` に nvm の読み込み行を 1 回だけ追記（既に nvm の設定があれば触らない）。`NVM_VERSION` / `NODE_VERSION` で上書き可 | 作成済み |
+| `scripts/install-node.sh` | Node.js の導入（nvm 経由。`~/.nvm`、sudo 不要）。nvm は公式リポジトリをタグ指定で git clone（v0.41.0 固定）、Node は v26.14.0（LTS）を入れて default に設定。Node の checksum は nvm が検証。pnpm（v12.25.1 固定）も `npm install -g` で入れる（Node 25 以降は corepack が同梱されないため）。`~/.bashrc` に nvm の読み込み行を 1 回だけ追記（既に nvm の設定があれば触らない）。`NVM_VERSION` / `NODE_VERSION` / `PNPM_VERSION` で上書き可 | 作成済み |
 | `scripts/install-gh.sh` | GitHub CLI（gh）の導入（公式 tarball、v2.106.0 固定・sha256 検証。`/usr/local/bin`）。ログイン（`gh auth login`）は対話なので行わず、未ログインなら案内を出す | 作成済み |
 | `scripts/install-uv.sh` | uv（Python のバージョン・仮想環境・パッケージ管理）の導入（公式 tarball、v0.13.12 固定・sha256 検証。`~/.local/bin` に uv / uvx、sudo 不要）。Python 本体は入れず、各プロジェクトの `uv sync` / `uv run` で必要な版を uv が自動取得する（システムの Python に pip / venv が無くても動く） | 作成済み |
 | `scripts/install-ffmpeg.sh` | ffmpeg / ffprobe の導入（apt）。音声・動画の変換、Demucs 等の音声処理ツールの入力読み込み用。依存が大きいので `install-all.sh` では `WITH_FFMPEG=1` の時だけ | 作成済み |
@@ -91,7 +91,7 @@ bash scripts/install-tmux.sh       # 個別（実行権限が無くても bash �
 | install-lazygit | `lazygit --version` に `version=0.66.1`、`delta --version` が `delta 0.20.1`。2 回目はどちらも skip と already linked と表示される。tmux 内で `prefix + g` で lazygit が popup で開き、差分が delta 表示になる |
 | install-search-tools | `rg --version` / `fd --version` / `fzf --version` が通る。`nvim` で `<leader>fg` が使える。2 回目はすべて skip と表示される |
 | install-markdown-viewer | `glow --version` が `glow version 3.0.0`。`glow README.md` で整形表示。2 回目は skip と表示される |
-| install-node | 新しいターミナルで `node --version` が `v26.14.0`、`nvm current` が同じ。`~/.bashrc` に nvm の読み込み行が 1 回だけある。2 回目はすべて skip と表示される |
+| install-node | 新しいターミナルで `node --version` が `v26.14.0`、`nvm current` が同じ。`pnpm --version` が `12.25.1`。`~/.bashrc` に nvm の読み込み行が 1 回だけある。2 回目はすべて skip と表示される |
 | install-gh | `gh --version` が `gh version 2.106.0`。2 回目は skip と表示される。`gh auth login` 後に `gh auth status` が通る |
 | install-uv | `uv --version` が `uv 0.13.12`。2 回目は skip と表示される。`uv run --python 3.11 python -V` で Python 3.11 が自動取得されて動く |
 | install-ffmpeg | `ffmpeg -version` と `ffprobe -version` が通る。2 回目は skip と表示される |
