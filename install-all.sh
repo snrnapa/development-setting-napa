@@ -2,6 +2,7 @@
 # scripts/ の導入・設定スクリプトをまとめて実行する。各スクリプトは冪等なので何度流してもよい。
 # 1 つ失敗しても残りは続行し、最後に結果の一覧を出す（失敗があれば終了コード 1）。
 #   WITH_REMMINA=1   Remmina（GUI 環境向け。接続先を対話で聞く）も実行する。既定は実行しない
+#   WITH_FFMPEG=1    ffmpeg（apt。依存が大きいので音声処理をする環境向け）も実行する。既定は実行しない
 # Claude Code 本体は install-claude.sh で入れる（導入済みなら skip）。それでも claude が無ければプラグイン導入は skip する。
 # devcontainer でホストの ~/.claude をマウントしている時は、ホスト側の設定を書き換えないよう
 # Claude Code 関連（設定・本体・プラグイン）はすべて skip する（ホストで設定済みのものがそのまま使われる）。
@@ -25,11 +26,13 @@ steps=(
   install-markdown-viewer.sh
   install-node.sh
   install-gh.sh
+  install-uv.sh
   config-claude.sh
   install-claude.sh
   install-claude-plugins.sh
 )
 [ "${WITH_REMMINA:-0}" = "1" ] && steps+=(install-remmina.sh)
+[ "${WITH_FFMPEG:-0}" = "1" ] && steps+=(install-ffmpeg.sh)
 
 # ~/.claude がホストからのマウントか（mountpoint は util-linux。無い環境ではマウント無しとみなす）
 claude_dir_mounted() { have_cmd mountpoint && mountpoint -q "$HOME/.claude"; }
@@ -59,6 +62,7 @@ for step in "${steps[@]}"; do
 done
 
 [ "${WITH_REMMINA:-0}" = "1" ] || results+=("SKIP  install-remmina.sh（WITH_REMMINA=1 で実行）")
+[ "${WITH_FFMPEG:-0}" = "1" ] || results+=("SKIP  install-ffmpeg.sh（WITH_FFMPEG=1 で実行）")
 
 log "===== summary ====="
 printf '  %s\n' "${results[@]}"
