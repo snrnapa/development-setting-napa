@@ -50,8 +50,10 @@ bash scripts/install-tmux.sh       # 個別（実行権限が無くても bash �
 | `scripts/install-neovim.sh` | Neovim 本体（公式 tarball、v0.12.5 固定・sha256 検証。`/opt/nvim-<ver>` → `/usr/local/bin/nvim`） | 作成済み |
 | `scripts/config-neovim.sh` | `config/nvim/` を `~/.config/nvim` に symlink し、プラグインを `lazy-lock.json` の版で事前取得。最小構成（lazy.nvim + nvim-tree + telescope + gitsigns + diffview + render-markdown + markdown-preview） | 作成済み |
 | `scripts/install-markdown-viewer.sh` | ターミナル用 Markdown ビューア glow の導入（公式 tarball、バージョン固定・sha256 検証。`/usr/local/bin`）。Neovim 内の表示・ブラウザプレビューは config-neovim 側 | 作成済み |
+| `scripts/install-node.sh` | Node.js の導入（nvm 経由。`~/.nvm`、sudo 不要）。nvm は公式リポジトリをタグ指定で git clone（v0.41.0 固定）、Node は v26.14.0（LTS）を入れて default に設定。Node の checksum は nvm が検証。`~/.bashrc` に nvm の読み込み行を 1 回だけ追記（既に nvm の設定があれば触らない）。`NVM_VERSION` / `NODE_VERSION` で上書き可 | 作成済み |
+| `scripts/install-gh.sh` | GitHub CLI（gh）の導入（公式 tarball、v2.106.0 固定・sha256 検証。`/usr/local/bin`）。ログイン（`gh auth login`）は対話なので行わず、未ログインなら案内を出す | 作成済み |
 | `scripts/devcontainer-up.sh` | VS Code を使わずにプロジェクトの devcontainer を起動し、中の tmux（セッション main）に入る。起動時にこのリポジトリを dotfiles として clone させ `install-all.sh` を実行させる。devcontainer CLI が無ければ npx で版固定して使う | 作成済み |
-| `install-all.sh` | tmux → 検索ツール → Neovim（本体・設定）→ lazygit → glow → Claude Code（設定 → 本体 → プラグイン）の順に実行。1 つ失敗しても続行し、最後に OK / FAIL / SKIP の一覧を出す（FAIL があれば終了コード 1）。claude CLI が無ければプラグイン導入は SKIP。`~/.claude` がマウント（devcontainer でホストの設定を共有）されていれば Claude Code 関連（設定・本体・プラグイン）はすべて SKIP（ホストの設定を書き換えないため）。Remmina は `WITH_REMMINA=1` の時だけ | 作成済み |
+| `install-all.sh` | tmux → 検索ツール → Neovim（本体・設定）→ lazygit → glow → Node.js → gh → Claude Code（設定 → 本体 → プラグイン）の順に実行。1 つ失敗しても続行し、最後に OK / FAIL / SKIP の一覧を出す（FAIL があれば終了コード 1）。claude CLI が無ければプラグイン導入は SKIP。`~/.claude` がマウント（devcontainer でホストの設定を共有）されていれば Claude Code 関連（設定・本体・プラグイン）はすべて SKIP（ホストの設定を書き換えないため）。Remmina は `WITH_REMMINA=1` の時だけ | 作成済み |
 | `scripts/lib/common.sh` | 共通関数（アーキ判定、sudo、apt、ログ） | 作成済み |
 
 ## 手順メモ（docs/）
@@ -86,6 +88,8 @@ bash scripts/install-tmux.sh       # 個別（実行権限が無くても bash �
 | install-lazygit | `lazygit --version` に `version=0.66.1`、`delta --version` が `delta 0.20.1`。2 回目はどちらも skip と already linked と表示される。tmux 内で `prefix + g` で lazygit が popup で開き、差分が delta 表示になる |
 | install-search-tools | `rg --version` / `fd --version` / `fzf --version` が通る。`nvim` で `<leader>fg` が使える。2 回目はすべて skip と表示される |
 | install-markdown-viewer | `glow --version` が `glow version 3.0.0`。`glow README.md` で整形表示。2 回目は skip と表示される |
+| install-node | 新しいターミナルで `node --version` が `v26.14.0`、`nvm current` が同じ。`~/.bashrc` に nvm の読み込み行が 1 回だけある。2 回目はすべて skip と表示される |
+| install-gh | `gh --version` が `gh version 2.106.0`。2 回目は skip と表示される。`gh auth login` 後に `gh auth status` が通る |
 | config-remmina | 環境変数 `REMMINA_RDP_SERVER` `REMMINA_RDP_USER` を渡して実行すると `~/.local/share/remmina/desktop-pc.remmina` ができる。2 回目は already up to date と表示される。値を変えて流すと既存を `~/.backup/` に退避して作り直す。Remmina で接続し、Windows キー / Alt+Tab がリモート側に効く（未確認） |
 
 ## Neovim メモ

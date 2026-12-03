@@ -23,6 +23,8 @@ steps=(
   config-neovim.sh
   install-lazygit.sh
   install-markdown-viewer.sh
+  install-node.sh
+  install-gh.sh
   config-claude.sh
   install-claude.sh
   install-claude-plugins.sh
